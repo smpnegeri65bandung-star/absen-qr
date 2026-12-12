@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absen QR - Kamera Depan</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:white;text-align:center;padding:15px;margin:0}
+#reader{width:100%;max-width:400px;margin:10px auto;background:#000;border-radius:12px;overflow:hidden}
+button{width:100%;max-width:400px;padding:14px;border-radius:10px;border:none;font-size:17px;font-weight:bold;margin:5px 0;cursor:pointer}
+.mulai{background:#22c55e;color:white}.stop{background:#ef4444;color:white}
+#hasil{font-size:20px;font-weight:bold;color:#22c55e;margin:10px}
+table{width:100%;max-width:400px;margin:10px auto;background:white;color:black;border-radius:10px;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+</style>
+</head>
+<body>
+<h2>📷 ABSEN QR - KAMERA DEPAN</h2>
+<p>HP ditaruh diam, siswa tunjukkan kartu QR</p>
+<div id="reader"></div>
+<button class="mulai" onclick="startScan()">▶ MULAI ABSEN - KAMERA DEPAN</button>
+<button class="stop" onclick="stopScan()">⏹ STOP</button>
+<div id="hasil">Siap Scan...</div>
+<p>Total Hadir Hari Ini: <b id="total">0</b></p>
+<table><thead><tr><th>NIS / Nama</th><th>Jam</th></tr></thead><tbody id="list"></tbody></table>
+<button onclick="exportCSV()" style="background:#3b82f6;color:white">⬇ DOWNLOAD EXCEL (CSV)</button>
+<button onclick="hapusSemua()" style="background:#64748b;color:white">🗑 HAPUS DATA</button>
+<script>
+let html5QrCode;
+let dataAbsen = JSON.parse(localStorage.getItem('absen') || '[]');
+tampil();
+async function startScan(){
+  html5QrCode = new Html5Qrcode("reader");
+  await html5QrCode.start(
+    { facingMode: "user" },
+    { fps: 10, qrbox: {width:280, height:280} },
+    (text)=>{
+      let last = localStorage.getItem('lastScan');
+      let now = Date.now();
+      if(last && (now - last < 3000)) return;
+      localStorage.setItem('lastScan', now);
+      let jam = new Date().toLocaleTimeString('id-ID');
+      let tgl = new Date().toLocaleDateString('id-ID');
+      if(dataAbsen.find(d=>d.nis===text && d.tgl===tgl)){
+        document.getElementById('hasil').innerText = '⚠️ Sudah Absen: '+text;
+        return;
+      }
+      dataAbsen.unshift({nis:text, jam:jam, tgl:tgl});
+      localStorage.setItem('absen', JSON.stringify(dataAbsen));
+      document.getElementById('hasil').innerText = '✅ BERHASIL: '+text+' | '+jam;
+      if(navigator.vibrate) navigator.vibrate(300);
+      try{ new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play(); }catch(e){}
+      tampil();
+    }
+  );
+}
+async function stopScan(){ if(html5QrCode) await html5QrCode.stop(); }
+function tampil(){
+  document.getElementById('total').innerText = dataAbsen.length;
+  document.getElementById('list').innerHTML = dataAbsen.map(d=>`<tr><td>${d.nis}</td><td>${d.jam}</td></tr>`).join('');
+}
+function exportCSV(){
+  let csv = "NIS,Tanggal,Jam\n" + dataAbsen.map(d=>`${d.nis},${d.tgl},${d.jam}`).join("\n");
+  let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='absen.csv'; a.click();
+}
+function hapusSemua(){ if(confirm('Hapus semua?')){ localStorage.removeItem('absen'); dataAbsen=[]; tampil(); } }
+</script>
+</body>
+</html>
