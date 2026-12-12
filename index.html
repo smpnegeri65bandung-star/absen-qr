@@ -7,42 +7,68 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 body{font-family:sans-serif;background:#0f172a;color:white;text-align:center;padding:15px;margin:0}
-.mode{display:flex;gap:8px;max-width:420px;margin:10px auto}
+.mode{display:flex;gap:8px;max-width:900px;margin:10px auto}
 .mode button{flex:1;padding:14px;border-radius:12px;border:3px solid transparent;font-size:15px;font-weight:bold;cursor:pointer;background:#1e293b;color:white}
 .mode button.on-datang{background:#22c55e}.mode button.on-pulang{background:#f59e0b}.mode button.on-ekskul{background:#8b5cf6}
-select{width:100%;max-width:420px;padding:12px;border-radius:10px;font-size:16px;margin:5px 0;display:none}
+select{width:100%;max-width:900px;padding:12px;border-radius:10px;font-size:16px;margin:5px auto;display:none}
 select.show{display:block}
-#reader{width:100%;max-width:420px;margin:10px auto;background:#000;border-radius:12px;overflow:hidden}
-.btn{width:100%;max-width:420px;padding:14px;border-radius:10px;border:none;font-size:16px;font-weight:bold;margin:5px 0;cursor:pointer}
-.mulai{background:#22c55e;color:white}.stop{background:#ef4444;color:white}
-#hasil{font-size:19px;font-weight:bold;min-height:50px;margin:10px;padding:12px;border-radius:10px;background:#1e293b}
-table{width:100%;max-width:420px;margin:10px auto;background:white;color:black;border-radius:10px;border-collapse:collapse;font-size:14px}
+#hasil{font-size:19px;font-weight:bold;min-height:50px;margin:10px auto;padding:12px;border-radius:10px;background:#1e293b;max-width:900px}
+
+/* === LAYOUT BARU: KIRI KAMERA, KANAN DATA === */
+.layout{display:flex;gap:14px;max-width:900px;margin:10px auto;align-items:flex-start;text-align:left}
+.kiri{flex:1.15;min-width:0}
+.kanan{flex:1;min-width:0;background:white;color:black;border-radius:12px;overflow:hidden}
+#reader{width:100%;background:#000;border-radius:12px;overflow:hidden}
+.btn-mulai{width:100%;padding:14px;border-radius:10px;border:none;font-size:16px;font-weight:bold;margin:10px 0 0;cursor:pointer;background:#22c55e;color:white}
+.kanan h3{margin:0;padding:12px;background:#0f172a;color:white;font-size:16px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+.total{padding:10px;text-align:center;font-weight:bold;background:#f1f5f9}
+
+/* Di HP jadi atas-bawah lagi biar nggak sempit */
+@media(max-width:700px){
+  .layout{flex-direction:column}
+  .kiri,.kanan{width:100%}
+}
 </style>
 </head>
 <body>
 <h2>📷 SCAN ABSEN GERBANG</h2>
 <p>SMP NEGERI 65 BANDUNG<br>Untuk siswa tanpa HP - Tunjukkan Kartu QR</p>
+
 <div class="mode">
   <button id="bDatang" class="on-datang" onclick="setJenis('Datang')">☀️<br>DATANG</button>
   <button id="bPulang" onclick="setJenis('Pulang')">🌙<br>PULANG</button>
   <button id="bEkskul" onclick="setJenis('Ekstrakurikuler')">🏅<br>EKSKUL</button>
 </div>
+
 <select id="ekskulSelect">
   <option value="">-- Pilih Ekskul --</option>
   <option>Pramuka</option><option>Paskibra</option><option>PMR</option>
   <option>Futsal</option><option>Basket</option><option>Seni Tari</option>
   <option>Paduan Suara</option><option>Karate</option><option>Rohis</option>
 </select>
-<p>Mode: <b id="modeTxt">DATANG</b> | GPS: <b id="gpsTxt">Diabaikan - Scan bebas</b></p>
-<div id="reader"></div>
-<button class="btn mulai" onclick="startScan()">▶ MULAI SCAN - KAMERA DEPAN</button>
-<button class="btn stop" onclick="stopScan()">⏹ STOP</button>
+
+<p>Mode: <b id="modeTxt">DATANG</b> | GPS: <b>Diabaikan - Scan bebas</b></p>
+
 <div id="hasil">Siap Scan...</div>
-<p>Total di HP ini: <b id="total">0</b></p>
-<table><thead><tr><th>NIS / Nama</th><th>Jam</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
+
+<!-- KIRI: KAMERA | KANAN: DATA ABSEN -->
+<div class="layout">
+  <div class="kiri">
+    <div id="reader"></div>
+    <button class="btn-mulai" onclick="startScan()">▶ MULAI SCAN - KAMERA DEPAN</button>
+    <!-- Tombol STOP sudah dibuang -->
+  </div>
+
+  <div class="kanan">
+    <h3>✅ Sudah Absen</h3>
+    <div class="total">Total di HP ini: <b id="total">0</b></div>
+    <table><thead><tr><th>NIS / Nama</th><th>Jam</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
+  </div>
+</div>
+
 <script>
-// LINK BARU - UDAH UPDATE, JANGAN PAKAI YANG LAMA
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyM8KvSElAJL9YcO5mYllZot7-U8LWAWuiW85RadVU5r33BOYjzaRaLpIOYf35KfXZx/exec";
 let jenis='Datang', html5QrCode=null, sedangKirim=false, lastScan=0, listScan=[];
 function setJenis(j){
@@ -64,7 +90,6 @@ async function startScan(){
   html5QrCode=new Html5Qrcode("reader");
   await html5QrCode.start({facingMode:"user"},{fps:10,qrbox:{width:280,height:280}},(t)=>onScan(t));
 }
-async function stopScan(){ if(html5QrCode){await html5QrCode.stop(); html5QrCode=null;} }
 async function onScan(qrText){
   let now=Date.now();
   if(sedangKirim || (now-lastScan<3000)) return;
