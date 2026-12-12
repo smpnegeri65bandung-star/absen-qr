@@ -23,42 +23,28 @@ td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}
 <body>
 <h2>📷 SCAN ABSEN GERBANG</h2>
 <p>SMP NEGERI 65 BANDUNG<br>Untuk siswa tanpa HP - Tunjukkan Kartu QR</p>
-
 <div class="mode">
   <button id="bDatang" class="on-datang" onclick="setJenis('Datang')">☀️<br>DATANG</button>
   <button id="bPulang" onclick="setJenis('Pulang')">🌙<br>PULANG</button>
   <button id="bEkskul" onclick="setJenis('Ekstrakurikuler')">🏅<br>EKSKUL</button>
 </div>
-
 <select id="ekskulSelect">
   <option value="">-- Pilih Ekskul --</option>
   <option>Pramuka</option><option>Paskibra</option><option>PMR</option>
   <option>Futsal</option><option>Basket</option><option>Seni Tari</option>
   <option>Paduan Suara</option><option>Karate</option><option>Rohis</option>
 </select>
-<p>Mode: <b id="modeTxt">DATANG</b> | GPS: <b id="gpsTxt">Menunggu...</b></p>
-
+<p>Mode: <b id="modeTxt">DATANG</b> | GPS: <b id="gpsTxt">Diabaikan - Scan bebas</b></p>
 <div id="reader"></div>
 <button class="btn mulai" onclick="startScan()">▶ MULAI SCAN - KAMERA DEPAN</button>
 <button class="btn stop" onclick="stopScan()">⏹ STOP</button>
 <div id="hasil">Siap Scan...</div>
 <p>Total di HP ini: <b id="total">0</b></p>
 <table><thead><tr><th>NIS / Nama</th><th>Jam</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
-
 <script>
-// LINK WEB APP KAMU - UDAH DITEMPEL, JANGAN DIUBAH
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLpgwHVNZA_W_dBIUQT5dBRkkz9mEK3BU-Qk1NhAJlm0JQtO9E9qwpsr4zUsnfk1lp/exec";
-
+// LINK BARU - UDAH UPDATE, JANGAN PAKAI YANG LAMA
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyM8KvSElAJL9YcO5mYllZot7-U8LWAWuiW85RadVU5r33BOYjzaRaLpIOYf35KfXZx/exec";
 let jenis='Datang', html5QrCode=null, sedangKirim=false, lastScan=0, listScan=[];
-let myLat=0, myLng=0, myAcc=0;
-
-if(navigator.geolocation){
-  navigator.geolocation.watchPosition(p=>{
-    myLat=p.coords.latitude; myLng=p.coords.longitude; myAcc=p.coords.accuracy;
-    document.getElementById('gpsTxt').innerText='OK ('+Math.round(myAcc)+'m)';
-  },()=>{document.getElementById('gpsTxt').innerText='GAGAL - Nyalakan GPS!';},{enableHighAccuracy:true});
-}
-
 function setJenis(j){
   jenis=j;
   document.getElementById('modeTxt').innerText=j.toUpperCase();
@@ -68,20 +54,17 @@ function setJenis(j){
   document.getElementById('ekskulSelect').className = j==='Ekstrakurikuler' ? 'show' : '';
   document.getElementById('hasil').innerText='Mode jadi '+j+'. Siap Scan...';
 }
-
 function parseNIS(text){
   let m=text.match(/NIS:\s*([^\n\r]+)/i);
   if(m) return m[1].trim();
   return text.trim().split('\n')[0].trim();
 }
-
 async function startScan(){
   if(html5QrCode) return;
   html5QrCode=new Html5Qrcode("reader");
   await html5QrCode.start({facingMode:"user"},{fps:10,qrbox:{width:280,height:280}},(t)=>onScan(t));
 }
 async function stopScan(){ if(html5QrCode){await html5QrCode.stop(); html5QrCode=null;} }
-
 async function onScan(qrText){
   let now=Date.now();
   if(sedangKirim || (now-lastScan<3000)) return;
@@ -89,16 +72,9 @@ async function onScan(qrText){
   let nis=parseNIS(qrText);
   let ekskul=document.getElementById('ekskulSelect').value;
   if(jenis==='Ekstrakurikuler' && !ekskul){ tampil('Pilih ekskul dulu!', false); return; }
-  if(!myLat || !myLng){ tampil('GPS belum dapat! Tunggu GPS OK', false); return; }
-
   sedangKirim=true;
   tampil('⏳ Mengirim '+nis+' ('+jenis+')...', true);
-
-  let params=new URLSearchParams({
-    action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'',
-    lat:myLat, lng:myLng, accuracy:myAcc
-  });
-
+  let params=new URLSearchParams({ action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'', lat:0, lng:0, accuracy:0, isScanner:'true' });
   try{
     let res=await fetch(SCRIPT_URL+'?'+params.toString());
     let data=await res.json();
@@ -110,13 +86,8 @@ async function onScan(qrText){
       listScan.unshift({nis:nis, jam:new Date().toLocaleTimeString('id-ID'), status:data.detail?.status||jenis});
       document.getElementById('total').innerText=listScan.length;
       document.getElementById('list').innerHTML=listScan.map(d=>`<tr><td>${d.nis}</td><td>${d.jam}</td><td>${d.status}</td></tr>`).join('');
-    } else {
-      tampil('⚠️ '+data.message, false);
-    }
-  }catch(e){
-    sedangKirim=false;
-    tampil('❌ Gagal kirim: '+e.message, false);
-  }
+    } else { tampil('⚠️ '+data.message, false); }
+  }catch(e){ sedangKirim=false; tampil('❌ Gagal kirim: '+e.message, false); }
 }
 function tampil(msg, ok){
   let el=document.getElementById('hasil');
