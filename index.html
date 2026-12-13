@@ -11,10 +11,10 @@ h2{font-size:28px;margin:8px 0}
 .mode{display:flex;gap:10px;max-width:1000px;margin:12px auto}
 .mode button{flex:1;padding:18px;border-radius:14px;border:3px solid transparent;font-size:20px;font-weight:bold;cursor:pointer;background:#1e293b;color:white;line-height:1.3}
 .mode button.on-datang{background:#22c55e}.mode button.on-pulang{background:#f59e0b}.mode button.on-ekskul{background:#8b5cf6}
-.mode button:disabled{background:#334155 !important;color:#94a3b8 !important;cursor:not-allowed;opacity:0.55}
 .mode button small{font-size:13px;display:block;margin-top:4px;font-weight:normal}
 select{width:100%;max-width:1000px;padding:12px;border-radius:10px;font-size:19px;margin:5px auto;display:none}
 select.show{display:block}
+input[type="text"]{width:100%;max-width:1000px;padding:14px;border-radius:10px;font-size:19px;margin:5px auto;box-sizing:border-box;border:2px solid #e2e8f0}
 #hasil{font-size:22px;font-weight:bold;min-height:54px;margin:12px auto;padding:14px;border-radius:12px;background:#1e293b;max-width:1000px;line-height:1.4}
 .layout{display:flex;gap:16px;max-width:1000px;margin:12px auto;align-items:flex-start;text-align:left}
 .kiri{flex:1.15;min-width:0}
@@ -22,6 +22,7 @@ select.show{display:block}
 #reader{width:100%;background:#000;border-radius:14px;overflow:hidden;min-height:420px}
 .btn-mulai{width:100%;padding:18px;border-radius:12px;border:none;font-size:21px;font-weight:bold;margin:12px 0 0;cursor:pointer;background:#22c55e;color:white}
 .btn-mulai:disabled{background:#475569;cursor:not-allowed;opacity:0.6}
+.btn-manual{width:100%;max-width:1000px;padding:14px;border-radius:10px;border:none;font-size:19px;font-weight:bold;margin:5px auto;cursor:pointer;background:#f59e0b;color:white;display:block}
 .kanan h3{margin:0;padding:14px;background:#0f172a;color:white;font-size:21px;text-align:center}
 .total{padding:12px;text-align:center;font-weight:bold;background:#f1f5f9;font-size:19px;border-bottom:2px solid #ddd}
 .tabel-scroll{flex:1;overflow-y:auto}
@@ -29,19 +30,6 @@ table{width:100%;border-collapse:collapse;font-size:19px}
 th{padding:12px 10px;border-bottom:2px solid #ddd;text-align:left;background:#e2e8f0;position:sticky;top:0;z-index:1;font-size:19px}
 td{padding:12px 10px;border-bottom:1px solid #ddd;text-align:left;line-height:1.4}
 tbody tr:nth-child(even){background:#f8fafc}
-.tabel-scroll::-webkit-scrollbar{width:10px}
-.tabel-scroll::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:10px}
-/* Modal Pulang Cepat */
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:99;align-items:center;justify-content:center;padding:15px}
-.modal.show{display:flex}
-.modal-box{background:white;color:black;width:100%;max-width:420px;border-radius:16px;padding:22px;text-align:left}
-.modal-box h3{margin:0 0 4px;font-size:22px;text-align:center}
-.modal-box p{font-size:15px;color:#64748b;text-align:center;margin:0 0 14px}
-.modal-box label{font-size:16px;font-weight:bold;display:block;margin:12px 0 5px}
-.modal-box input{width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:10px;font-size:18px;box-sizing:border-box}
-.modal-box button{width:100%;padding:15px;border:none;border-radius:10px;font-size:19px;font-weight:bold;cursor:pointer;margin-top:12px}
-.btn-aktif{background:#f59e0b;color:white}
-.btn-batal{background:#e2e8f0;color:black}
 @media(max-width:700px){ .layout{flex-direction:column} .kiri,.kanan{width:100%} .kanan{height:420px} #reader{min-height:300px} body{font-size:16px} table,th{font-size:17px} }
 </style>
 </head>
@@ -50,17 +38,14 @@ tbody tr:nth-child(even){background:#f8fafc}
 <p style="font-size:19px">SMP NEGERI 65 BANDUNG<br>Untuk siswa tanpa HP - Tunjukkan Kartu QR</p>
 
 <div class="mode">
-  <button id="bDatang" onclick="setJenisManual('Datang')">☀️<br>DATANG</button>
-  <button id="bPulang" onclick="setJenisManual('Pulang')">🌙<br>PULANG</button>
-  <button id="bEkskul" onclick="setJenisManual('Ekstrakurikuler')">🏅<br>EKSKUL</button>
+  <button id="bDatang" onclick="setJenis('Datang')">☀️<br>DATANG</button>
+  <button id="bPulang" onclick="setJenis('Pulang')">🌙<br>PULANG</button>
+  <button id="bEkskul" onclick="setJenis('Ekstrakurikuler')">🏅<br>EKSKUL</button>
 </div>
-<p id="jamInfo" style="font-size:18px;margin:0;color:#cbd5e1">⏰ Senin-Jumat | Datang 05:30-07:59 | Pulang 11:00-17:00 | Ekskul 14:00-18:00</p>
+<p id="jamInfo" style="font-size:18px;margin:0;color:#cbd5e1">⏰ Senin-Jumat | Jam ditentukan server (Google Apps)</p>
 
-<!-- TOMBOL PULANG CEPAT -->
-<button onclick="bukaPulangCepat()" style="width:100%;max-width:1000px;margin:10px auto;padding:14px;border-radius:12px;border:2px dashed #f59e0b;background:transparent;color:#f59e0b;font-size:19px;font-weight:bold;cursor:pointer;display:block">
-  🚨 PULANG CEPAT / RAPAT MENDADAK - Khusus Admin
-</button>
-<div id="pulangCepatInfo" style="display:none;max-width:1000px;margin:0 auto 8px;padding:12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:18px;font-weight:bold"></div>
+<!-- INFO PULANG CEPAT DARI SERVER - CUMA TAMPILAN, NGGAK BISA DIEDIT -->
+<div id="pulangCepatInfo" style="display:none;max-width:1000px;margin:10px auto 8px;padding:12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:18px;font-weight:bold"></div>
 
 <select id="ekskulSelect">
   <option value="">-- Pilih Ekskul --</option>
@@ -69,13 +54,14 @@ tbody tr:nth-child(even){background:#f8fafc}
   <option>Paduan Suara</option><option>Karate</option><option>Rohis</option>
 </select>
 
-<p style="font-size:19px">Mode: <b id="modeTxt">CEK JAM...</b> | <span id="autoTxt">⏰ Otomatis sesuai jam</span></p>
+<p style="font-size:19px">Mode: <b id="modeTxt">DATANG</b> | <span id="autoTxt">⏰ Siap Scan</span></p>
 <div id="hasil">Siap Scan...</div>
 
 <div class="layout">
   <div class="kiri">
     <div id="reader"></div>
-    <button id="btnScan" class="btn-mulai" onclick="startScan()">▶ MULAI SCAN - KAMERA DEPAN</button>
+    <button id="btnScan" class="btn-mulai" onclick="startScan()">▶ MULAI SCAN - KAMERA BELAKANG</button>
+    <button id="btnStop" class="btn-mulai" onclick="stopScan()" style="background:#475569;display:none">⏹️ STOP SCAN</button>
   </div>
   <div class="kanan">
     <h3>✅ Sudah Absen</h3>
@@ -86,244 +72,153 @@ tbody tr:nth-child(even){background:#f8fafc}
   </div>
 </div>
 
-<!-- MODAL PULANG CEPAT -->
-<div id="modalPulangCepat" class="modal">
-  <div class="modal-box">
-    <h3>🚨 Pulang Cepat</h3>
-    <p>Hanya Admin yang tau password bisa isi.<br>Di luar jam normal pun Pulang jadi aktif.</p>
-    
-    <div id="stepPassword">
-      <label>🔑 Password Admin</label>
-      <input type="password" id="inputPassword" placeholder="Masukkan password admin">
-      <button class="btn-aktif" onclick="cekPassword()">🔓 Buka Form Pulang Cepat</button>
-      <button class="btn-batal" onclick="tutupModal()">Batal</button>
-      <p id="passError" style="color:#dc2626;display:none;font-weight:bold">❌ Password salah!</p>
-    </div>
-
-    <div id="stepForm" style="display:none">
-      <label>🕐 Jam Pulang Dibuka</label>
-      <input type="time" id="inputBuka" value="09:00">
-      <label>🕐 Jam Pulang Ditutup</label>
-      <input type="time" id="inputTutup" value="10:30">
-      <label>📝 Alasan</label>
-      <input type="text" id="inputAlasan" placeholder="Contoh: Rapat Guru Mendadak">
-      <button class="btn-aktif" onclick="aktifkanPulangCepat()">✅ AKTIFKAN PULANG CEPAT</button>
-      <button class="btn-batal" onclick="tutupModal()">Batal</button>
-    </div>
-  </div>
+<!-- INPUT MANUAL - BUAT QR RUSAK / GELAP -->
+<div style="max-width:1000px;margin:12px auto;text-align:left">
+  <p style="font-size:19px;margin-bottom:6px"><b>Kalau QR rusak / gelap, ketik NISN manual:</b></p>
+  <input type="text" id="nisnManual" placeholder="Ketik NISN, contoh: 0081234567" inputmode="numeric">
+  <button class="btn-manual" onclick="kirimManual()">✅ ABSEN MANUAL</button>
 </div>
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyM8KvSElAJL9YcO5mYllZot7-U8LWAWuiW85RadVU5r33BOYjzaRaLpIOYf35KfXZx/exec";
-// === GANTI PASSWORD ADMIN DI SINI YA BEB ===
-const PASSWORD_ADMIN = "smpn65"; // <-- ganti sesuka kamu, misal "admin65" / "piket123"
-let jenis=null, html5QrCode=null, sedangKirim=false, lastScan=0, listScan=[];
-let manualOverrideUntil = 0;
-let modeSebelumEkskul = null;
-let pulangCepat = null; // {buka: menit, tutup: menit, alasan: string}
+let jenis = 'Datang', html5QrCode = null, sedangKirim = false, lastScan = 0, listScan = [];
+let pulangCepat = null; // {buka, tutup, alasan} - HANYA dari server via cekJadwal()
 
-function menitSekarang(){ let d=new Date(); return d.getHours()*60 + d.getMinutes(); }
-function isHariKerja(){ let day=new Date().getDay(); return day>=1 && day<=5; }
-function isJamDatang(){ let m=menitSekarang(); return isHariKerja() && m>=330 && m<480; }
-// PULANG: kalau ada Pulang Cepat yang aktif, pakai jam cepatnya, bukan jam normal
-function isJamPulang(){
-  let m=menitSekarang();
-  if(!isHariKerja()) return false;
-  if(pulangCepat && m>=pulangCepat.buka && m<pulangCepat.tutup) return true;
-  return m>=660 && m<1020;
-}
-function isJamEkskul(){ let m=menitSekarang(); return isHariKerja() && m>=840 && m<1080; }
-function isJenisAktif(j){
-  if(j==='Datang') return isJamDatang();
-  if(j==='Pulang') return isJamPulang();
-  if(j==='Ekstrakurikuler') return isJamEkskul();
-  return false;
-}
+function menitSekarang(){ let d = new Date(); return d.getHours()*60 + d.getMinutes(); }
+function isHariKerja(){ let day = new Date().getDay(); return day >= 1 && day <= 5; }
 function namaHari(){ return ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date().getDay()]; }
+function toMenit(s){ let a = String(s||'00:00').split(':'); return parseInt(a[0])*60 + parseInt(a[1]||0); }
 
-// === MODAL PULANG CEPAT ===
-function bukaPulangCepat(){
-  document.getElementById('modalPulangCepat').className='modal show';
-  document.getElementById('stepPassword').style.display='block';
-  document.getElementById('stepForm').style.display='none';
-  document.getElementById('inputPassword').value='';
-  document.getElementById('passError').style.display='none';
-  document.getElementById('inputPassword').focus();
-}
-function tutupModal(){ document.getElementById('modalPulangCepat').className='modal'; }
-function cekPassword(){
-  let p = document.getElementById('inputPassword').value;
-  if(p === PASSWORD_ADMIN){
-    document.getElementById('stepPassword').style.display='none';
-    document.getElementById('stepForm').style.display='block';
-  } else {
-    document.getElementById('passError').style.display='block';
-  }
-}
-
-function matikanPulangCepat(){
-  pulangCepat = null;
-  document.getElementById('pulangCepatInfo').style.display='none';
-  updateSemuaTombol();
-  alert('Pulang Cepat dimatikan, balik ke jam normal.');
-}
-
-function updateSemuaTombol(){
-  // Cek apakah Pulang Cepat udah lewat jamnya -> matiin otomatis
-  if(pulangCepat && menitSekarang() >= pulangCepat.tutup){
-    pulangCepat = null;
-    document.getElementById('pulangCepatInfo').style.display='none';
-  }
-  let bD=document.getElementById('bDatang');
-  let bP=document.getElementById('bPulang');
-  let bE=document.getElementById('bEkskul');
-  let info=document.getElementById('jamInfo');
-  let btnScan=document.getElementById('btnScan');
-  if(!isHariKerja()){
-    bD.disabled=true; bP.disabled=true; bE.disabled=true;
-    bD.innerHTML='☀️<br>DATANG<small>Libur<br>Senin-Jumat</small>';
-    bP.innerHTML='🌙<br>PULANG<small>Libur<br>Senin-Jumat</small>';
-    bE.innerHTML='🏅<br>EKSKUL<small>Libur<br>Senin-Jumat</small>';
-    jenis=null;
-    document.getElementById('modeTxt').innerText='LIBUR';
-    document.getElementById('bDatang').className=''; document.getElementById('bPulang').className=''; document.getElementById('bEkskul').className='';
-    document.getElementById('ekskulSelect').className='';
-    document.getElementById('hasil').innerText='🎉 Hari ini '+namaHari()+', Libur! Aplikasi hanya Senin-Jumat.';
-    info.innerText='⏰ Libur Sabtu-Minggu | Senin-Jumat: Datang 05:30-07:59 | Pulang 11:00-17:00 | Ekskul 14:00-18:00';
-    btnScan.disabled=true; btnScan.innerText='🎉 LIBUR - SENIN-JUMAT SAJA';
-    return;
-  }
-  bD.disabled = !isJamDatang();
-  bP.disabled = !isJamPulang();
-  bE.disabled = !isJamEkskul();
-  bD.innerHTML = isJamDatang() ? '☀️<br>DATANG' : '☀️<br>DATANG<small>Non-Aktif<br>05:30-07:59</small>';
-  // Kalau Pulang Cepat aktif, tombol Pulang jadi beda tulisannya biar ketahuan
-  if(pulangCepat && menitSekarang()>=pulangCepat.buka && menitSekarang()<pulangCepat.tutup){
-    bP.innerHTML = '🌙<br>PULANG<small>🚨 CEPAT<br>'+pulangCepat.alasan+'</small>';
-  } else {
-    bP.innerHTML = isJamPulang() ? '🌙<br>PULANG' : '🌙<br>PULANG<small>Non-Aktif<br>11:00-17:00</small>';
-  }
-  bE.innerHTML = isJamEkskul() ? '🏅<br>EKSKUL' : '🏅<br>EKSKUL<small>Non-Aktif<br>14:00-18:00</small>';
-  if(jenis && !isJenisAktif(jenis)){
-    let balik = modeDariJam();
-    if(balik){ setJenis(balik); }
-    else {
-      jenis=null;
-      document.getElementById('modeTxt').innerText='TIDAK AKTIF';
-      document.getElementById('bDatang').className=''; document.getElementById('bPulang').className=''; document.getElementById('bEkskul').className='';
-      document.getElementById('ekskulSelect').className='';
-      document.getElementById('hasil').innerText='⏰ Di luar jam absen. Datang 05:30-07:59 | Pulang 11:00-17:00 | Ekskul 14:00-18:00';
-      info.innerText='⏰ Semua mode Non-Aktif - Tunggu jam absen';
+// === CEK JADWAL DARI GOOGLE APPS - SATU-SATUNYA SUMBER PULANG CEPAT ===
+async function cekJadwal(){
+  try{
+    let res = await fetch(SCRIPT_URL + "?action=cekJadwal");
+    let data = await res.json();
+    let info = document.getElementById('pulangCepatInfo');
+    if(data.jadwal && data.jadwal.aktif === 'YA'){
+      pulangCepat = { buka: toMenit(data.jadwal.buka), tutup: toMenit(data.jadwal.tutup), alasan: data.jadwal.keterangan };
+      info.style.display = 'block';
+      info.innerHTML = '🚨 PULANG CEPAT AKTIF: ' + data.jadwal.buka + ' - ' + data.jadwal.tutup + ' (' + data.jadwal.keterangan + ') - Diatur dari Aplikasi Absen Admin';
+    } else {
+      pulangCepat = null;
+      info.style.display = 'none';
     }
-  }
-  btnScan.disabled = (jenis===null);
-  btnScan.innerText = (jenis===null) ? '⏰ DI LUAR JAM ABSEN' : '▶ MULAI SCAN - KAMERA DEPAN';
-  if(jenis && !pulangCepat){ info.innerText='⏰ '+namaHari()+' | Datang 05:30-07:59 | Pulang 11:00-17:00 | Ekskul 14:00-18:00 - Mode '+jenis+' AKTIF'; }
+  }catch(e){}
 }
 
-function modeDariJam(){
-  if(isJamDatang()) return 'Datang';
-  if(isJamPulang()) return 'Pulang';
-  if(isJamEkskul()) return 'Ekstrakurikuler';
-  return null;
-}
-function autoMode(){
-  updateSemuaTombol();
-  if(!isHariKerja()) return;
-  if(Date.now()<manualOverrideUntil) return;
-  if(jenis==='Ekstrakurikuler') return;
-  let target=null;
-  if(isJamDatang()) target='Datang';
-  else if(isJamPulang()) target='Pulang';
-  if(target && target!==jenis){ setJenis(target); document.getElementById('autoTxt').innerText='⏰ Otomatis pindah ke '+target; }
-  if(!jenis && target){ setJenis(target); }
-}
+// === SET JENIS - NGGAK NGOTOT MATIIN TOMBOL, BIAR SERVER YANG MUTUSIN ===
 function setJenis(j){
   if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur! Hanya Senin-Jumat.', false); return; }
-  if(!isJenisAktif(j)){
-    let jamnya=j==='Datang'?'05:30-07:59':j==='Pulang'?(pulangCepat ? 'Pulang Cepat' : '11:00-17:00'):'14:00-18:00';
-    tampil('⚠️ '+j+' Non-Aktif! Hanya '+jamnya, false); return;
-  }
-  if(j==='Ekstrakurikuler' && jenis!=='Ekstrakurikuler'){ modeSebelumEkskul=jenis; }
-  jenis=j;
-  document.getElementById('modeTxt').innerText=j.toUpperCase();
-  document.getElementById('bDatang').className=j==='Datang'?'on-datang':'';
-  document.getElementById('bPulang').className=j==='Pulang'?'on-pulang':'';
-  document.getElementById('bEkskul').className=j==='Ekstrakurikuler'?'on-ekskul':'';
-  document.getElementById('ekskulSelect').className=j==='Ekstrakurikuler'?'show':'';
-  document.getElementById('hasil').innerText='Mode jadi '+j+'. Siap Scan...';
-  updateSemuaTombol();
+  jenis = j;
+  document.getElementById('modeTxt').innerText = j.toUpperCase();
+  document.getElementById('bDatang').className = j==='Datang'?'on-datang':'';
+  document.getElementById('bPulang').className = j==='Pulang'?'on-pulang':'';
+  document.getElementById('bEkskul').className = j==='Ekstrakurikuler'?'on-ekskul':'';
+  document.getElementById('ekskulSelect').className = j==='Ekstrakurikuler'?'show':'';
+  document.getElementById('hasil').innerText = 'Mode jadi '+j+'. Siap Scan...';
+  document.getElementById('autoTxt').innerText = 'Mode: '+j;
 }
-function setJenisManual(j){
-  if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur! Hanya Senin-Jumat.', false); return; }
-  if(!isJenisAktif(j)){
-    let jamnya=j==='Datang'?'05:30-07:59':j==='Pulang'?(pulangCepat ? 'Pulang Cepat' : '11:00-17:00'):'14:00-18:00';
-    tampil('⚠️ '+j+' Non-Aktif! Hanya '+jamnya, false); return;
+
+// === PARSE QR - FORMAT KARTU: SMPN65|NISN|Nama|Kelas ===
+function parseNIS(text){
+  let t = String(text||'').trim();
+  if(t.includes('|')){
+    let parts = t.split('|');
+    // Format: SMPN65|0081234567|Ahmad|7A -> ambil kolom ke-2
+    if(parts.length >= 2 && /^\d+$/.test(parts[1].trim())) return parts[1].trim();
+    // Kalau format lain, cari yang angka paling panjang
+    for(let p of parts){ if(/^\d{5,}$/.test(p.trim())) return p.trim(); }
   }
-  setJenis(j);
-  manualOverrideUntil=Date.now()+(10*60*1000);
-  document.getElementById('autoTxt').innerText='👆 Manual: '+j+' (otomatis istirahat 10 menit)';
+  let m = t.match(/NIS:\s*([^\n\r]+)/i);
+  if(m) return m[1].trim();
+  return t.split('\n')[0].trim();
 }
-function parseNIS(text){ let m=text.match(/NIS:\s*([^\n\r]+)/i); if(m) return m[1].trim(); return text.trim().split('\n')[0].trim(); }
+
 async function startScan(){
   if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur!', false); return; }
-  if(!jenis){ tampil('⚠️ Di luar jam absen, tidak bisa scan!', false); return; }
+  if(!jenis){ tampil('⚠️ Pilih Datang / Pulang / Ekskul dulu!', false); return; }
   if(html5QrCode) return;
-  html5QrCode=new Html5Qrcode("reader");
-  await html5QrCode.start({facingMode:"user"},{fps:10,qrbox:{width:280,height:280}},(t)=>onScan(t));
+  html5QrCode = new Html5Qrcode("reader");
+  try{
+    await html5QrCode.start({facingMode:"environment"},{fps:10, qrbox:{width:280, height:280}}, (t)=>onScan(t));
+    document.getElementById('btnScan').style.display='none';
+    document.getElementById('btnStop').style.display='block';
+  }catch(e){
+    // Fallback ke kamera depan kalau belakang nggak ada
+    try{
+      await html5QrCode.start({facingMode:"user"},{fps:10, qrbox:{width:280, height:280}}, (t)=>onScan(t));
+      document.getElementById('btnScan').style.display='none';
+      document.getElementById('btnStop').style.display='block';
+    }catch(e2){ tampil('❌ Kamera gagal: '+e2.message, false); html5QrCode=null; }
+  }
 }
+async function stopScan(){
+  if(html5QrCode){
+    try{ await html5QrCode.stop(); await html5QrCode.clear(); }catch(e){}
+    html5QrCode = null;
+  }
+  document.getElementById('btnScan').style.display='block';
+  document.getElementById('btnStop').style.display='none';
+}
+
 function playTut(){
   try{
-    let ctx=new (window.AudioContext||window.webkitAudioContext)();
-    let osc=ctx.createOscillator(); let gain=ctx.createGain();
+    let ctx = new (window.AudioContext||window.webkitAudioContext)();
+    let osc = ctx.createOscillator(); let gain = ctx.createGain();
     osc.connect(gain); gain.connect(ctx.destination);
     osc.type='sine'; osc.frequency.value=880; gain.gain.value=0.5;
     osc.start(); setTimeout(()=>{osc.stop(); ctx.close();},150);
   }catch(e){}
 }
+
 async function onScan(qrText){
   if(!isHariKerja()){ tampil('🎉 Hari ini Libur!', false); return; }
-  if(!jenis){ tampil('⚠️ Di luar jam absen!', false); return; }
-  let now=Date.now();
+  if(!jenis){ tampil('⚠️ Pilih mode dulu!', false); return; }
+  let now = Date.now();
   if(sedangKirim || (now-lastScan<3000)) return;
-  lastScan=now;
-  let nis=parseNIS(qrText);
-  let ekskul=document.getElementById('ekskulSelect').value;
-  let jenisSaatScan=jenis;
+  lastScan = now;
+  let nis = parseNIS(qrText);
+  kirimAbsen(nis);
+}
+
+function kirimManual(){
+  let nis = document.getElementById('nisnManual').value.trim();
+  if(!nis) return alert('Isi NISN dulu!');
+  kirimAbsen(nis);
+  document.getElementById('nisnManual').value = '';
+}
+
+async function kirimAbsen(nis){
+  let ekskul = document.getElementById('ekskulSelect').value;
+  let jenisSaatScan = jenis;
   if(jenis==='Ekstrakurikuler' && !ekskul){ tampil('Pilih ekskul dulu!', false); return; }
-  if(!isJenisAktif(jenis)){ tampil('⚠️ Jam '+jenis+' sudah habis!', false); return; }
-  sedangKirim=true;
+  sedangKirim = true;
   tampil('⏳ Mengirim '+nis+' ('+jenis+')...', true);
-  // Kirim juga info pulang cepat ke server biar nggak ditolak
-  let extra = (jenis==='Pulang' && pulangCepat) ? '&pulangCepat=YA&alasan='+encodeURIComponent(pulangCepat.alasan) : '';
-  let params=new URLSearchParams({ action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'', lat:0, lng:0, accuracy:0, isScanner:'true' });
+  // Kirim polos aja, tanpa pulangCepat=YA, tanpa password. Server yang mutusin jamnya.
+  let params = new URLSearchParams({ action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'', lat:0, lng:0, accuracy:0, isScanner:'true' });
   try{
-    let res=await fetch(SCRIPT_URL+'?'+params.toString()+extra);
-    let data=await res.json();
-    sedangKirim=false;
+    let res = await fetch(SCRIPT_URL+'?'+params.toString());
+    let data = await res.json();
+    sedangKirim = false;
     if(data.ok){
       tampil('✅ '+data.message, true);
       if(navigator.vibrate) navigator.vibrate(300);
       playTut();
-      listScan.unshift({nis:nis, jam:new Date().toLocaleTimeString('id-ID'), status:data.detail?.status||jenis});
-      document.getElementById('total').innerText=listScan.length;
-      document.getElementById('list').innerHTML=listScan.map(d=>`<tr><td>${d.nis}</td><td>${d.jam}</td><td>${d.status}</td></tr>`).join('');
-      if(jenisSaatScan==='Ekstrakurikuler'){
-        setTimeout(()=>{
-          let balik=null;
-          if(isJamDatang()) balik='Datang';
-          else if(isJamPulang()) balik='Pulang';
-          else balik=null;
-          if(balik){ setJenis(balik); manualOverrideUntil=0; document.getElementById('autoTxt').innerText='↩️ Habis Ekskul, balik otomatis ke '+balik; document.getElementById('hasil').innerText='✅ Ekskul berhasil, balik ke '+balik+'. Siap Scan...'; }
-          else { document.getElementById('autoTxt').innerText='↩️ Habis Ekskul, Datang/Pulang sudah Non-Aktif. Tetap di Ekskul.'; document.getElementById('hasil').innerText='✅ Ekskul berhasil. Tetap di Ekskul.'; }
-        },2000);
-      }
-    } else { tampil('⚠️ '+data.message, false); }
+      listScan.unshift({nis:nis, jam:new Date().toLocaleTimeString('id-ID'), status:(data.detail && data.detail.status) || jenis});
+      document.getElementById('total').innerText = listScan.length;
+      document.getElementById('list').innerHTML = listScan.map(d=>`<tr><td>${d.nis}</td><td>${d.jam}</td><td>${d.status}</td></tr>`).join('');
+    } else {
+      tampil('⚠️ '+data.message, false);
+    }
   }catch(e){ sedangKirim=false; tampil('❌ Gagal kirim: '+e.message, false); }
 }
+
 function tampil(msg, ok){ let el=document.getElementById('hasil'); el.innerText=msg; el.style.color=ok?'#22c55e':'#f87171'; }
-autoMode();
-setInterval(autoMode, 30000);
+
+// Init
+setJenis('Datang');
+cekJadwal();
+setInterval(cekJadwal, 30000);
 </script>
 </body>
 </html>
