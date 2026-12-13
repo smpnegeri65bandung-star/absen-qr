@@ -160,27 +160,7 @@ function cekPassword(){
     document.getElementById('passError').style.display='block';
   }
 }
-function aktifkanPulangCepat(){
-  let bukaStr = document.getElementById('inputBuka').value;
-  let tutupStr = document.getElementById('inputTutup').value;
-  let alasan = document.getElementById('inputAlasan').value || 'Rapat Mendadak';
-  if(!bukaStr || !tutupStr){ alert('Isi jam buka & tutup dulu!'); return; }
-  let buka = parseInt(bukaStr.split(':')[0])*60 + parseInt(bukaStr.split(':')[1]);
-  let tutup = parseInt(tutupStr.split(':')[0])*60 + parseInt(tutupStr.split(':')[1]);
-  pulangCepat = { buka: buka, tutup: tutup, alasan: alasan };
-  tutupModal();
-  // Langsung pindah ke Pulang & buka kunci manual
-  manualOverrideUntil = 0;
-  setJenis('Pulang');
-  let info = document.getElementById('pulangCepatInfo');
-  info.style.display='block';
-  info.innerHTML = '🚨 PULANG CEPAT AKTIF: ' + bukaStr + ' - ' + tutupStr + ' (' + alasan + ') <button onclick="matikanPulangCepat()" style="float:right;background:#92400e;color:white;border:none;padding:6px 12px;border-radius:8px;cursor:pointer">Matikan</button>';
-  document.getElementById('autoTxt').innerText = '🚨 Pulang Cepat Aktif sampai ' + tutupStr;
-  // Kirim juga ke Sheet JadwalKhusus biar server-nya juga nurut
-  let tgl = new Date().toISOString().slice(0,10);
-  fetch(SCRIPT_URL + "?action=tambahJadwalKhusus&tanggal=" + tgl + "&buka=" + bukaStr + "&tutup=" + tutupStr + "&keterangan=" + encodeURIComponent(alasan) + "&aktif=YA&password=" + PASSWORD_ADMIN);
-  alert('✅ Pulang Cepat AKTIF ' + bukaStr + ' - ' + tutupStr + '\nTombol PULANG sekarang bisa dipakai meskipun di luar jam normal.');
-}
+
 function matikanPulangCepat(){
   pulangCepat = null;
   document.getElementById('pulangCepatInfo').style.display='none';
