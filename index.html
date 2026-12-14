@@ -52,8 +52,6 @@ tbody tr:nth-child(even){background:#f8fafc}
   <option>Bulu Tangkis</option><option>Futsal</option><option>Kabaret</option>
   <option>Paskibra</option><option>PMR</option><option>Pramuka</option>
   </select>
-
-<p style="font-size:19px">Mode: <b id="modeTxt">DATANG</b> | <span id="autoTxt">⏰ Siap Scan</span></p>
 <div id="hasil">Siap Scan...</div>
 
 <div class="layout">
@@ -122,13 +120,11 @@ async function cekJadwal(){
 function setJenis(j){
   unlockAudio();
   if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur! Hanya Senin-Jumat.', false); return; }  jenis = j;
-  document.getElementById('modeTxt').innerText = j.toUpperCase();
   document.getElementById('bDatang').className = j==='Datang'?'on-datang':'';
   document.getElementById('bPulang').className = j==='Pulang'?'on-pulang':'';
   document.getElementById('bEkskul').className = j==='Ekstrakurikuler'?'on-ekskul':'';
   document.getElementById('ekskulSelect').className = j==='Ekstrakurikuler'?'show':'';
   document.getElementById('hasil').innerText = 'Mode jadi '+j+'. Siap Scan...';
-  document.getElementById('autoTxt').innerText = 'Mode: '+j;
 }
 
 // === PARSE QR - FORMAT KARTU: SMPN65|NISN|Nama|Kelas ===
