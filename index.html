@@ -79,6 +79,12 @@ tbody tr:nth-child(even){background:#f8fafc}
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbir0GMTX2oX5bWB5RQvSgLWsHNryJiFaeRAAv62xlmr8h9DbVKrqgwv8CpRnc_FEAxg/exec";
+  let scannerDeviceId = localStorage.getItem('scannerDeviceId') || '';
+if (!scannerDeviceId) {
+  scannerDeviceId = 'SCAN-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+  localStorage.setItem('scannerDeviceId', scannerDeviceId);
+}
+let scannerAktif = false;
 let jenis = 'Datang', html5QrCode = null, sedangKirim = false, lastScan = 0, listScan = [];
 let pulangCepat = null; // {buka, tutup, alasan} - HANYA dari server via cekJadwal()
 
@@ -211,8 +217,8 @@ async function kirimAbsen(nis, namaDariQR){
   if(jenis==='Ekstrakurikuler' && !ekskul){ tampil('Pilih ekskul dulu!', false); return; }
   sedangKirim = true;
   tampil('⏳ Mengirim '+nis+' ('+jenis+')...', true);
-  let params = new URLSearchParams({ action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'', lat:0, lng:0, accuracy:0, isScanner:'true' });
-  try{
+  if (!scannerAktif) { tampil('⛔ ALAT BELUM TERDAFTAR. Hubungi Admin.', false); return; }
+  let params = new URLSearchParams({ action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'', lat:0, lng:0, accuracy:0, isScanner:'true', scannerDeviceId: scannerDeviceId });
     let res = await fetch(SCRIPT_URL+'?'+params.toString());
     let data = await res.json();
     sedangKirim = false;
@@ -234,8 +240,34 @@ async function kirimAbsen(nis, namaDariQR){
 function tampil(msg, ok){ let el=document.getElementById('hasil'); el.innerText=msg; el.style.color=ok?'#22c55e':'#f87171'; }
 
 // Init
+async function cekScanner() {
+  try {
+    let res = await fetch(SCRIPT_URL + '?action=cekScanner&deviceId=' + encodeURIComponent(scannerDeviceId));
+    let data = await res.json();
+    if (data.ok && data.status === 'AKTIF') {
+      scannerAktif = true;
+      document.getElementById('btnScan').style.display = 'block';
+      tampil('✅ Alat terdaftar. Siap Scan...', true);
+    } else {
+      scannerAktif = false;
+      document.getElementById('btnScan').style.display = 'none';
+      document.getElementById('reader').innerHTML = '<div style="padding:30px;color:#f87171;font-weight:bold">⛔ ALAT INI BELUM TERDAFTAR<br><br>Device ID:<br>' + scannerDeviceId + '<br><br><button onclick="mintaDaftar()" style="padding:14px 20px;font-size:18px;font-weight:bold;border-radius:10px;border:none;background:#22c55e;color:white;cursor:pointer">📩 MINTA DAFTARIN KE ADMIN</button><p style="font-weight:normal;color:#cbd5e1">Setelah admin menyetujui, refresh halaman ini.</p></div>';
+      tampil('⛔ Alat belum terdaftar: ' + scannerDeviceId, false);
+    }
+  } catch (e) { tampil('❌ Gagal cek perangkat: ' + e.message, false); }
+}
+async function mintaDaftar() {
+  let nama = prompt('Nama alat, contoh: HP Satpam Depan', 'HP Satpam') || '';
+  let pemilik = prompt('Nama pemilik / penjaga', '') || '';
+  let res = await fetch(SCRIPT_URL + '?action=daftarScanner&deviceId=' + encodeURIComponent(scannerDeviceId) + '&namaAlat=' + encodeURIComponent(nama) + '&pemilik=' + encodeURIComponent(pemilik));
+  let data = await res.json();
+  alert(data.message || 'Pengajuan terkirim.');
+  cekScanner();
+}
+// Init
 setJenis('Datang');
 cekJadwal();
+cekScanner();
 setInterval(cekJadwal, 30000);
 </script>
 </body>
