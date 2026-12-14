@@ -6,44 +6,43 @@
 <title>Scan Absen Gerbang - SMPN 65</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-<style>
-body{font-family:sans-serif;background:#0f172a;color:white;text-align:center;padding:4px 8px 8px;margin:0;font-size:16px}
-h2{font-size:18px;margin:2px 0}
-.mode{display:flex;gap:6px;max-width:1000px;margin:4px auto}
-.mode button{flex:1;padding:7px 4px;border-radius:10px;border:3px solid transparent;font-size:14px;font-weight:bold;cursor:pointer;background:#1e293b;color:white;line-height:1.2}
+body{font-family:sans-serif;background:#0f172a;color:white;text-align:center;padding:15px;margin:0;font-size:18px}
+h2{font-size:28px;margin:8px 0}
+.mode{display:flex;gap:10px;max-width:1000px;margin:12px auto}
+.mode button{flex:1;padding:18px;border-radius:14px;border:3px solid transparent;font-size:20px;font-weight:bold;cursor:pointer;background:#1e293b;color:white;line-height:1.3}
 .mode button.on-datang{background:#22c55e}.mode button.on-pulang{background:#f59e0b}.mode button.on-ekskul{background:#8b5cf6}
-.mode button small{font-size:11px;display:block;margin-top:2px;font-weight:normal}
-select{width:100%;max-width:1000px;padding:10px;border-radius:10px;font-size:16px;margin:4px auto;display:none}
+.mode button small{font-size:13px;display:block;margin-top:4px;font-weight:normal}
+select{width:100%;max-width:1000px;padding:12px;border-radius:10px;font-size:19px;margin:5px auto;display:none}
 select.show{display:block}
-input[type="text"]{width:100%;max-width:1000px;padding:12px;border-radius:10px;font-size:16px;margin:5px auto;box-sizing:border-box;border:2px solid #e2e8f0}
-#hasil{font-size:16px;font-weight:bold;min-height:28px;margin:4px auto;padding:6px;border-radius:10px;background:#1e293b;max-width:1000px;line-height:1.3}
-.layout{display:flex;gap:14px;max-width:1000px;margin:4px auto 0;align-items:flex-start;text-align:left}
-.kiri{flex:1.3;min-width:0}
-.kanan{flex:1;min-width:0;background:white;color:black;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:620px}
-#reader{width:100%;background:#000;border-radius:14px;overflow:hidden;min-height:520px;margin-top:0}
-.btn-mulai{width:100%;padding:14px;border-radius:12px;border:none;font-size:19px;font-weight:bold;margin:10px 0 0;cursor:pointer;background:#22c55e;color:white}
+input[type="text"]{width:100%;max-width:1000px;padding:14px;border-radius:10px;font-size:19px;margin:5px auto;box-sizing:border-box;border:2px solid #e2e8f0}
+#hasil{font-size:22px;font-weight:bold;min-height:54px;margin:12px auto;padding:14px;border-radius:12px;background:#1e293b;max-width:1000px;line-height:1.4}
+.layout{display:flex;gap:16px;max-width:1000px;margin:12px auto;align-items:flex-start;text-align:left}
+.kiri{flex:1.15;min-width:0}
+.kanan{flex:1;min-width:0;background:white;color:black;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:560px}
+#reader{width:100%;background:#000;border-radius:14px;overflow:hidden;min-height:420px}
+.btn-mulai{width:100%;padding:18px;border-radius:12px;border:none;font-size:21px;font-weight:bold;margin:12px 0 0;cursor:pointer;background:#22c55e;color:white}
 .btn-mulai:disabled{background:#475569;cursor:not-allowed;opacity:0.6}
-.btn-manual{width:100%;max-width:1000px;padding:12px;border-radius:10px;border:none;font-size:17px;font-weight:bold;margin:5px auto;cursor:pointer;background:#f59e0b;color:white;display:block}
-.kanan h3{margin:0;padding:10px;background:#0f172a;color:white;font-size:18px;text-align:center}
-.total{padding:10px;text-align:center;font-weight:bold;background:#f1f5f9;font-size:17px;border-bottom:2px solid #ddd}
+.btn-manual{width:100%;max-width:1000px;padding:14px;border-radius:10px;border:none;font-size:19px;font-weight:bold;margin:5px auto;cursor:pointer;background:#f59e0b;color:white;display:block}
+.kanan h3{margin:0;padding:14px;background:#0f172a;color:white;font-size:21px;text-align:center}
+.total{padding:12px;text-align:center;font-weight:bold;background:#f1f5f9;font-size:19px;border-bottom:2px solid #ddd}
 .tabel-scroll{flex:1;overflow-y:auto}
-table{width:100%;border-collapse:collapse;font-size:17px}
-th{padding:10px 8px;border-bottom:2px solid #ddd;text-align:left;background:#e2e8f0;position:sticky;top:0;z-index:1;font-size:17px}
-td{padding:10px 8px;border-bottom:1px solid #ddd;text-align:left;line-height:1.3}
+table{width:100%;border-collapse:collapse;font-size:19px}
+th{padding:12px 10px;border-bottom:2px solid #ddd;text-align:left;background:#e2e8f0;position:sticky;top:0;z-index:1;font-size:19px}
+td{padding:12px 10px;border-bottom:1px solid #ddd;text-align:left;line-height:1.4}
 tbody tr:nth-child(even){background:#f8fafc}
-@media(max-width:700px){ .layout{flex-direction:column} .kiri,.kanan{width:100%} .kanan{height:380px} #reader{min-height:380px} body{font-size:15px} table,th{font-size:16px} }
+@media(max-width:700px){ .layout{flex-direction:column} .kiri,.kanan{width:100%} .kanan{height:420px} #reader{min-height:300px} body{font-size:16px} table,th{font-size:17px} }
 </style>
-
 </head>
 <body>
-<h2>📷 SCAN ABSEN GERBANG - SMPN 65</h2>
-<p style="font-size:14px;margin:2px 0">Untuk siswa tanpa HP - Tunjukkan Kartu QR</p>
+<h2>📷 SCAN ABSEN GERBANG</h2>
+<p style="font-size:19px">SMP NEGERI 65 BANDUNG<br>Untuk siswa tanpa HP - Tunjukkan Kartu QR</p>
+
 <div class="mode">
   <button id="bDatang" onclick="setJenis('Datang')">☀️<br>DATANG</button>
   <button id="bPulang" onclick="setJenis('Pulang')">🌙<br>PULANG</button>
   <button id="bEkskul" onclick="setJenis('Ekstrakurikuler')">🏅<br>EKSKUL</button>
 </div>
-<p id="jamInfo" style="font-size:13px;margin:0;color:#cbd5e1">⏰ Senin-Jumat | Jam ditentukan server (Google Apps)</p>
+<p id="jamInfo" style="font-size:18px;margin:0;color:#cbd5e1">⏰ Senin-Jumat | Jam ditentukan server (Google Apps)</p>
 
 <!-- INFO PULANG CEPAT DARI SERVER - CUMA TAMPILAN, NGGAK BISA DIEDIT -->
 <div id="pulangCepatInfo" style="display:none;max-width:1000px;margin:10px auto 8px;padding:12px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:18px;font-weight:bold"></div>
@@ -53,6 +52,9 @@ tbody tr:nth-child(even){background:#f8fafc}
   <option>Bulu Tangkis</option><option>Futsal</option><option>Kabaret</option>
   <option>Paskibra</option><option>PMR</option><option>Pramuka</option>
   </select>
+
+<p style="font-size:19px">Mode: <b id="modeTxt">DATANG</b> | <span id="autoTxt">⏰ Siap Scan</span></p>
+<div id="hasil">Siap Scan...</div>
 
 <div class="layout">
   <div class="kiri">
@@ -67,7 +69,7 @@ tbody tr:nth-child(even){background:#f8fafc}
       <table><thead><tr><th>NAMA SISWA</th><th>Jam</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
     </div>
   </div>
-<div id="hasil">Siap Scan...</div>
+</div>
 
 <!-- INPUT MANUAL - BUAT QR RUSAK / GELAP -->
 <div style="max-width:1000px;margin:12px auto;text-align:left">
@@ -120,11 +122,13 @@ async function cekJadwal(){
 function setJenis(j){
   unlockAudio();
   if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur! Hanya Senin-Jumat.', false); return; }  jenis = j;
+  document.getElementById('modeTxt').innerText = j.toUpperCase();
   document.getElementById('bDatang').className = j==='Datang'?'on-datang':'';
   document.getElementById('bPulang').className = j==='Pulang'?'on-pulang':'';
   document.getElementById('bEkskul').className = j==='Ekstrakurikuler'?'on-ekskul':'';
   document.getElementById('ekskulSelect').className = j==='Ekstrakurikuler'?'show':'';
   document.getElementById('hasil').innerText = 'Mode jadi '+j+'. Siap Scan...';
+  document.getElementById('autoTxt').innerText = 'Mode: '+j;
 }
 
 // === PARSE QR - FORMAT KARTU: SMPN65|NISN|Nama|Kelas ===
@@ -150,26 +154,14 @@ async function startScan(){
   if(!jenis){ tampil('⚠️ Pilih Datang / Pulang / Ekskul dulu!', false); return; }
   if(html5QrCode) return;
   html5QrCode = new Html5Qrcode("reader");
-  // fps 30 = 3x lebih cepet nangkep, qrbox 300 = lebih gampang kena
-  let config = {
-    fps: 30,
-    qrbox: {width: 300, height: 300},
-    aspectRatio: 1.0,
-    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-    videoConstraints: {
-      facingMode: "environment",
-      focusMode: "continuous",
-      exposureMode: "continuous",
-      advanced: [{ focusMode: "continuous" }, { exposureMode: "continuous" }]
-    }
-  };
   try{
-    await html5QrCode.start({facingMode:"environment"}, config, (t)=>onScan(t));
+    await html5QrCode.start({facingMode:"environment"},{fps:10, qrbox:{width:280, height:280}}, (t)=>onScan(t));
     document.getElementById('btnScan').style.display='none';
     document.getElementById('btnStop').style.display='block';
   }catch(e){
+    // Fallback ke kamera depan kalau belakang nggak ada
     try{
-      await html5QrCode.start({facingMode:"user"}, config, (t)=>onScan(t));
+      await html5QrCode.start({facingMode:"user"},{fps:10, qrbox:{width:280, height:280}}, (t)=>onScan(t));
       document.getElementById('btnScan').style.display='none';
       document.getElementById('btnStop').style.display='block';
     }catch(e2){ tampil('❌ Kamera gagal: '+e2.message, false); html5QrCode=null; }
@@ -203,7 +195,7 @@ async function onScan(qrText){
   if(!isHariKerja()){ tampil('🎉 Hari ini Libur!', false); return; }
   if(!jenis){ tampil('⚠️ Pilih mode dulu!', false); return; }
   let now = Date.now();
-  if(sedangKirim || (now-lastScan<1000)) return;
+  if(sedangKirim || (now-lastScan<3000)) return;
   lastScan = now;
   let dataQR = parseQR(qrText);
   kirimAbsen(dataQR.nis, dataQR.nama);
