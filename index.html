@@ -49,10 +49,9 @@ tbody tr:nth-child(even){background:#f8fafc}
 
 <select id="ekskulSelect">
   <option value="">-- Pilih Ekskul --</option>
-  <option>Pramuka</option><option>Paskibra</option><option>PMR</option>
-  <option>Futsal</option><option>Basket</option><option>Seni Tari</option>
-  <option>Paduan Suara</option><option>Karate</option><option>Rohis</option>
-</select>
+  <option>Bulu Tangkis</option><option>Futsal</option><option>Kabaret</option>
+  <option>Paskibra</option><option>PMR</option><option>Pramuka</option>
+  </select>
 
 <p style="font-size:19px">Mode: <b id="modeTxt">DATANG</b> | <span id="autoTxt">⏰ Siap Scan</span></p>
 <div id="hasil">Siap Scan...</div>
@@ -80,7 +79,7 @@ tbody tr:nth-child(even){background:#f8fafc}
 </div>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyM8KvSElAJL9YcO5mYllZot7-U8LWAWuiW85RadVU5r33BOYjzaRaLpIOYf35KfXZx/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbir0GMTX2oX5bWB5RQvSgLWsHNryJiFaeRAAv62xlmr8h9DbVKrqgwv8CpRnc_FEAxg/exec";
 let jenis = 'Datang', html5QrCode = null, sedangKirim = false, lastScan = 0, listScan = [];
 let pulangCepat = null; // {buka, tutup, alasan} - HANYA dari server via cekJadwal()
 
