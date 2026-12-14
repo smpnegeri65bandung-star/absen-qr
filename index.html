@@ -83,6 +83,19 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxbir0GMTX2oX5bWB5RQ
 let jenis = 'Datang', html5QrCode = null, sedangKirim = false, lastScan = 0, listScan = [];
 let pulangCepat = null; // {buka, tutup, alasan} - HANYA dari server via cekJadwal()
 
+let audioCtx = null;
+function unlockAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    let osc = audioCtx.createOscillator();
+    let gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    gain.gain.value = 0.0001;
+    osc.start(); osc.stop(audioCtx.currentTime + 0.01);
+  }catch(e){}
+}
+
 function menitSekarang(){ let d = new Date(); return d.getHours()*60 + d.getMinutes(); }
 function isHariKerja(){ let day = new Date().getDay(); return day >= 1 && day <= 5; }
 function namaHari(){ return ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date().getDay()]; }
@@ -107,8 +120,8 @@ async function cekJadwal(){
 
 // === SET JENIS - NGGAK NGOTOT MATIIN TOMBOL, BIAR SERVER YANG MUTUSIN ===
 function setJenis(j){
-  if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur! Hanya Senin-Jumat.', false); return; }
-  jenis = j;
+  unlockAudio();
+  if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur! Hanya Senin-Jumat.', false); return; }  jenis = j;
   document.getElementById('modeTxt').innerText = j.toUpperCase();
   document.getElementById('bDatang').className = j==='Datang'?'on-datang':'';
   document.getElementById('bPulang').className = j==='Pulang'?'on-pulang':'';
@@ -136,6 +149,7 @@ function parseQR(text){
 }
 
 async function startScan(){
+  unlockAudio();
   if(!isHariKerja()){ tampil('🎉 Hari ini '+namaHari()+', Libur!', false); return; }
   if(!jenis){ tampil('⚠️ Pilih Datang / Pulang / Ekskul dulu!', false); return; }
   if(html5QrCode) return;
@@ -164,11 +178,16 @@ async function stopScan(){
 
 function playTut(){
   try{
-    let ctx = new (window.AudioContext||window.webkitAudioContext)();
-    let osc = ctx.createOscillator(); let gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.type='sine'; osc.frequency.value=880; gain.gain.value=0.5;
-    osc.start(); setTimeout(()=>{osc.stop(); ctx.close();},150);
+    unlockAudio();
+    if(!audioCtx) return;
+    let osc = audioCtx.createOscillator();
+    let gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.8;
+    osc.start();
+    setTimeout(()=>{ try{ osc.stop(); }catch(e){} }, 300);
   }catch(e){}
 }
 
@@ -183,6 +202,7 @@ async function onScan(qrText){
 }
 
 function kirimManual(){
+  unlockAudio();
   let nis = document.getElementById('nisnManual').value.trim();
   if(!nis) return alert('Isi NISN dulu!');
   kirimAbsen(nis, nis); // Manual nggak ada nama dari QR, jadi tampil NIS dulu
