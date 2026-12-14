@@ -66,7 +66,7 @@ tbody tr:nth-child(even){background:#f8fafc}
     <h3>✅ Sudah Absen</h3>
     <div class="total">Total di HP ini: <b id="total">0</b></div>
     <div class="tabel-scroll">
-      <table><thead><tr><th>NIS</th><th>Jam</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
+      <table><thead><tr><th>NAMA SISWA</th><th>Jam</th><th>Status</th></tr></thead><tbody id="list"></tbody></table>
     </div>
   </div>
 </div>
@@ -119,18 +119,20 @@ function setJenis(j){
 }
 
 // === PARSE QR - FORMAT KARTU: SMPN65|NISN|Nama|Kelas ===
-function parseNIS(text){
+// PARSE QR - FORMAT KARTU: SMPN65|NISN|Nama|Kelas
+function parseQR(text){
   let t = String(text||'').trim();
+  let hasil = { nis: t, nama: t };
   if(t.includes('|')){
     let parts = t.split('|');
-    // Format: SMPN65|0081234567|Ahmad|7A -> ambil kolom ke-2
-    if(parts.length >= 2 && /^\d+$/.test(parts[1].trim())) return parts[1].trim();
-    // Kalau format lain, cari yang angka paling panjang
-    for(let p of parts){ if(/^\d{5,}$/.test(p.trim())) return p.trim(); }
+    // parts[0]=SMPN65, parts[1]=NISN, parts[2]=Nama, parts[3]=Kelas
+    if(parts.length >= 2 && /^\d+$/.test(parts[1].trim())) hasil.nis = parts[1].trim();
+    if(parts.length >= 3 && parts[2].trim()) hasil.nama = parts[2].trim();
+    return hasil;
   }
   let m = t.match(/NIS:\s*([^\n\r]+)/i);
-  if(m) return m[1].trim();
-  return t.split('\n')[0].trim();
+  if(m) hasil.nis = m[1].trim();
+  return hasil;
 }
 
 async function startScan(){
@@ -176,24 +178,22 @@ async function onScan(qrText){
   let now = Date.now();
   if(sedangKirim || (now-lastScan<3000)) return;
   lastScan = now;
-  let nis = parseNIS(qrText);
-  kirimAbsen(nis);
+  let dataQR = parseQR(qrText);
+  kirimAbsen(dataQR.nis, dataQR.nama);
 }
 
 function kirimManual(){
   let nis = document.getElementById('nisnManual').value.trim();
   if(!nis) return alert('Isi NISN dulu!');
-  kirimAbsen(nis);
+  kirimAbsen(nis, nis); // Manual nggak ada nama dari QR, jadi tampil NIS dulu
   document.getElementById('nisnManual').value = '';
 }
-
-async function kirimAbsen(nis){
+async function kirimAbsen(nis, namaDariQR){
   let ekskul = document.getElementById('ekskulSelect').value;
   let jenisSaatScan = jenis;
   if(jenis==='Ekstrakurikuler' && !ekskul){ tampil('Pilih ekskul dulu!', false); return; }
   sedangKirim = true;
   tampil('⏳ Mengirim '+nis+' ('+jenis+')...', true);
-  // Kirim polos aja, tanpa pulangCepat=YA, tanpa password. Server yang mutusin jamnya.
   let params = new URLSearchParams({ action:'absen', username:nis, jenis:jenis, ekskul:ekskul||'', lat:0, lng:0, accuracy:0, isScanner:'true' });
   try{
     let res = await fetch(SCRIPT_URL+'?'+params.toString());
@@ -203,9 +203,11 @@ async function kirimAbsen(nis){
       tampil('✅ '+data.message, true);
       if(navigator.vibrate) navigator.vibrate(300);
       playTut();
-      listScan.unshift({nis:nis, jam:new Date().toLocaleTimeString('id-ID'), status:(data.detail && data.detail.status) || jenis});
+      // Utamain nama dari server, kalau nggak ada pake nama dari QR, terakhir baru NIS
+      let namaTampil = (data.detail && data.detail.nama) || namaDariQR || nis;
+      listScan.unshift({nama:namaTampil, jam:new Date().toLocaleTimeString('id-ID'), status:(data.detail && data.detail.status) || jenis});
       document.getElementById('total').innerText = listScan.length;
-      document.getElementById('list').innerHTML = listScan.map(d=>`<tr><td>${d.nis}</td><td>${d.jam}</td><td>${d.status}</td></tr>`).join('');
+      document.getElementById('list').innerHTML = listScan.map(d=>`<tr><td>${d.nama}</td><td>${d.jam}</td><td>${d.status}</td></tr>`).join('');
     } else {
       tampil('⚠️ '+data.message, false);
     }
